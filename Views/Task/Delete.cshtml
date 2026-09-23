@@ -1,0 +1,95 @@
+@model TaskManager.Models.TaskItem
+
+@{
+    ViewData["Title"] = "حذف وظیفه";
+}
+
+<div class="card">
+    <div class="card-body">
+        <h2 class="mb-4 text-danger">
+            <i class="fas fa-exclamation-triangle"></i>
+            حذف وظیفه
+        </h2>
+
+        <div class="alert alert-danger">
+            <i class="fas fa-warning"></i>
+            <strong>هشدار!</strong> آیا از حذف این وظیفه مطمئن هستید؟
+            <br />
+            این عملیات غیرقابل بازگشت است.
+        </div>
+
+        <hr />
+
+        <div class="row">
+            <div class="col-md-6">
+                <dl class="row">
+                    <dt class="col-sm-4">
+                        <i class="fas fa-tag"></i> عنوان:
+                    </dt>
+                    <dd class="col-sm-8">
+                        @if (Model.IsCompleted)
+                        {
+                            <s>@Model.Title</s>
+                        }
+                        else
+                        {
+                            @Model.Title
+                        }
+                    </dd>
+
+                    <dt class="col-sm-4">
+                        <i class="fas fa-align-left"></i> توضیحات:
+                    </dt>
+                    <dd class="col-sm-8">@Model.Description</dd>
+
+                    <dt class="col-sm-4">
+                        <i class="fas fa-calendar"></i> تاریخ سررسید:
+                    </dt>
+                    <dd class="col-sm-8">@Model.DueDate.ToShortDateString()</dd>
+
+                    <dt class="col-sm-4">
+                        <i class="fas fa-flag"></i> اولویت:
+                    </dt>
+                    <dd class="col-sm-8">
+                        @if (Model.Priority == "High")
+                        {
+                            <span class="badge bg-danger">بالا 🔴</span>
+                        }
+                        else if (Model.Priority == "Medium")
+                        {
+                            <span class="badge bg-warning">متوسط 🟡</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">کم 🟢</span>
+                        }
+                    </dd>
+
+                    <dt class="col-sm-4">
+                        <i class="fas fa-check-circle"></i> وضعیت:
+                    </dt>
+                    <dd class="col-sm-8">
+                        @if (Model.IsCompleted)
+                        {
+                            <span class="badge bg-success">انجام شده ✅</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning">انجام نشده ❌</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+        </div>
+
+        <form asp-action="Delete" class="mt-3">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">
+                <i class="fas fa-trash"></i> حذف قطعی
+            </button>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-times"></i> انصراف
+            </a>
+        </form>
+    </div>
+</div>

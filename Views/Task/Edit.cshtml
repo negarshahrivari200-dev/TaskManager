@@ -1,0 +1,82 @@
+@model TaskManager.Models.TaskItem
+
+@{
+    ViewData["Title"] = "ویرایش وظیفه";
+}
+
+<div class="card">
+    <div class="card-body">
+        <h2 class="mb-4">
+            <i class="fas fa-edit"></i>
+            ویرایش وظیفه
+        </h2>
+
+        <hr />
+
+        <form asp-action="Edit">
+            <input type="hidden" asp-for="Id" />
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label fw-bold">
+                    <i class="fas fa-tag"></i> عنوان
+                </label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label fw-bold">
+                    <i class="fas fa-align-left"></i> توضیحات
+                </label>
+                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="DueDate" class="form-label fw-bold">
+                        <i class="fas fa-calendar"></i> تاریخ سررسید
+                    </label>
+                    <input asp-for="DueDate" type="date" class="form-control" />
+                    <span asp-validation-for="DueDate" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Priority" class="form-label fw-bold">
+                        <i class="fas fa-flag"></i> اولویت
+                    </label>
+                    <select asp-for="Priority" class="form-select">
+                        <option value="Low">کم 🟢</option>
+                        <option value="Medium">متوسط 🟡</option>
+                        <option value="High">بالا 🔴</option>
+                    </select>
+                    <span asp-validation-for="Priority" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3 form-check">
+                <input asp-for="IsCompleted" class="form-check-input" />
+                <label asp-for="IsCompleted" class="form-check-label">
+                    <i class="fas fa-check-circle"></i> انجام شده
+                </label>
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> ذخیره تغییرات
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="fas fa-arrow-right"></i> بازگشت به لیست
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
