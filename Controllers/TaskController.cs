@@ -56,6 +56,7 @@ namespace TaskManager.Controllers
             if (id != task.Id) return NotFound();
             if (ModelState.IsValid)
             {
+                if (task.IsCompleted) task.IsInProgress = false;
                 _context.Update(task);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
@@ -90,9 +91,24 @@ namespace TaskManager.Controllers
             if (task != null)
             {
                 task.IsCompleted = !task.IsCompleted;
+                task.IsInProgress = false;
                 await _context.SaveChangesAsync();
             }
             return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SetStatus(int id, string status, string? view)
+        {
+            if (status != "todo" && status != "doing" && status != "done") return BadRequest();
+            var task = await _context.Tasks.FindAsync(id);
+            if (task == null) return NotFound();
+
+            task.IsCompleted = status == "done";
+            task.IsInProgress = status == "doing";
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index), new { view = view == "board" ? "board" : "list" });
         }
     }
 }

@@ -15,6 +15,8 @@ namespace TaskManager.Models
 
         public bool IsCompleted { get; set; } = false;
 
+        public bool IsInProgress { get; set; } = false;
+
         public DateTime DueDate { get; set; } = DateTime.Now.AddDays(3);
 
         public string Priority { get; set; } = "Medium"; // Low, Medium, High

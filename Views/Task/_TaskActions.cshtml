@@ -1,0 +1,19 @@
+@model TaskManager.Models.TaskItem
+@{
+    var status = Model.IsCompleted ? "done" : Model.IsInProgress ? "doing" : "todo";
+}
+<div class="task-actions">
+    <form asp-action="SetStatus" method="post" class="status-form">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <input type="hidden" name="view" value="@ViewData["CurrentView"]" />
+        <label class="visually-hidden" for="status-@Model.Id">وضعیت @Model.Title</label>
+        <select id="status-@Model.Id" name="status" class="form-select form-select-sm">
+            <option value="todo" selected="@(status == "todo")">برای انجام</option>
+            <option value="doing" selected="@(status == "doing")">در حال انجام</option>
+            <option value="done" selected="@(status == "done")">انجام شده</option>
+        </select>
+        <button type="submit" class="btn btn-sm btn-primary">ثبت وضعیت</button>
+    </form>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-warning" aria-label="ویرایش @Model.Title" title="ویرایش"><i class="fas fa-edit"></i></a>
+    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-sm btn-danger" aria-label="حذف @Model.Title" title="حذف"><i class="fas fa-trash"></i></a>
+</div>

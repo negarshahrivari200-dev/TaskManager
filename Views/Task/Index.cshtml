@@ -2,119 +2,78 @@
 
 @{
     ViewData["Title"] = "لیست وظایف";
+    var tasks = Model.ToList();
+    var board = Context.Request.Query["view"] == "board";
+    var currentView = board ? "board" : "list";
+    var overdue = tasks.Where(task => !task.IsCompleted && task.DueDate.Date < DateTime.Today).ToList();
+    var columns = new[] { (Key: "todo", Title: "To do", Subtitle: "برای انجام"), (Key: "doing", Title: "Doing", Subtitle: "در حال انجام"), (Key: "done", Title: "Done", Subtitle: "انجام شده") };
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2>
-        <i class="fas fa-list-check"></i>
-        وظایف من
-    </h2>
-    <a asp-action="Create" class="btn btn-primary">
-        <i class="fas fa-plus-circle"></i>
-        وظیفه جدید
-    </a>
-</div>
-
-<div class="card">
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead>
-                    <tr>
-                        <th><i class="fas fa-tag"></i> عنوان</th>
-                        <th><i class="fas fa-align-left"></i> توضیحات</th>
-                        <th><i class="fas fa-calendar"></i> تاریخ سررسید</th>
-                        <th><i class="fas fa-flag"></i> اولویت</th>
-                        <th><i class="fas fa-check-circle"></i> وضعیت</th>
-                        <th><i class="fas fa-cogs"></i> عملیات</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in Model)
-                    {
-                        <tr class="@(item.IsCompleted ? "opacity-75" : "")">
-                            <td>
-                                @if (item.IsCompleted)
-                                {
-                                    <s>@item.Title</s>
-                                }
-                                else
-                                {
-                                    @item.Title
-                                }
-                            </td>
-                            <td>
-                                @if (item.Description?.Length > 50)
-                                {
-                                    @item.Description.Substring(0, 50)
-                                }
-                                else
-                                {
-                                    @item.Description
-                                }
-                            </td>
-                            <td>@item.DueDate.ToShortDateString()</td>
-                            <td>
-                                @if (item.Priority == "High")
-                                {
-                                    <span class="badge" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
-                                        <i class="fas fa-arrow-up"></i> بالا
-                                    </span>
-                                }
-                                else if (item.Priority == "Medium")
-                                {
-                                    <span class="badge" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
-                                        <i class="fas fa-minus"></i> متوسط
-                                    </span>
-                                }
-                                else
-                                {
-                                    <span class="badge" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
-                                        <i class="fas fa-arrow-down"></i> کم
-                                    </span>
-                                }
-                             </td>
-                            <td>
-                                @if (item.IsCompleted)
-                                {
-                                    <span class="badge" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
-                                        <i class="fas fa-check-circle"></i> انجام شده
-                                    </span>
-                                }
-                                else
-                                {
-                                    <span class="badge" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
-                                        <i class="fas fa-clock"></i> در انتظار
-                                    </span>
-                                }
-                             </td>
-                            <td>
-                                <form asp-action="ToggleComplete" method="post" style="display:inline">
-                                    <input type="hidden" name="id" value="@item.Id" />
-                                    <button type="submit" class="btn btn-sm @(item.IsCompleted ? "btn-secondary" : "btn-success")" title="@(item.IsCompleted ? "عدم انجام" : "انجام شد")">
-                                        <i class="fas @(item.IsCompleted ? "fa-undo" : "fa-check")"></i>
-                                    </button>
-                                </form>
-                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning" title="ویرایش">
-                                    <i class="fas fa-edit"></i>
-                                </a>
-                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger" title="حذف">
-                                    <i class="fas fa-trash"></i>
-                                </a>
-                             </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <h2><i class="fas fa-list-check"></i> وظایف من</h2>
+    <div class="d-flex flex-wrap gap-2">
+        <div class="btn-group" role="group" aria-label="نوع نمایش">
+            <a asp-action="Index" asp-route-view="list" class="btn @(board ? "btn-outline-secondary" : "btn-secondary")" aria-current="@(!board ? "page" : null)">فهرست</a>
+            <a asp-action="Index" asp-route-view="board" class="btn @(board ? "btn-secondary" : "btn-outline-secondary")" aria-current="@(board ? "page" : null)">باکس</a>
         </div>
+        <a asp-action="Create" class="btn btn-primary"><i class="fas fa-plus-circle"></i> وظیفه جدید</a>
     </div>
 </div>
 
-@if (!Model.Any())
+@if (overdue.Any())
 {
-    <div class="alert alert-info text-center mt-4" style="border-radius: 15px;">
-        <i class="fas fa-info-circle"></i>
-        هنوز هیچ وظیفه‌ای ثبت نشده است.  
-        <a asp-action="Create" class="alert-link">اولین وظیفه را اضافه کنید</a>
+    <div class="alert alert-danger overdue-alert" role="alert">
+        <strong><i class="fas fa-triangle-exclamation"></i> هشدار سررسید!</strong>
+        مهلت @overdue.Count وظیفه گذشته است: @string.Join("، ", overdue.Select(task => task.Title))
     </div>
+}
+
+@if (board)
+{
+    <div class="task-board">
+        @foreach (var column in columns)
+        {
+            var columnTasks = tasks.Where(task => column.Key == "done" ? task.IsCompleted : column.Key == "doing" ? !task.IsCompleted && task.IsInProgress : !task.IsCompleted && !task.IsInProgress).ToList();
+            <section class="board-column" aria-label="@column.Subtitle">
+                <div class="board-heading"><div><h3 dir="ltr">@column.Title</h3><span>@column.Subtitle</span></div><span class="board-count">@columnTasks.Count</span></div>
+                @foreach (var item in columnTasks)
+                {
+                    var isOverdue = !item.IsCompleted && item.DueDate.Date < DateTime.Today;
+                    <article class="task-box @(isOverdue ? "task-overdue" : "")">
+                        <h4>@item.Title @if (item.Priority == "High") { <span title="اولویت بالا" aria-label="اولویت بالا">🔥</span> }</h4>
+                        @if (!string.IsNullOrWhiteSpace(item.Description)) { <p class="task-description">@item.Description</p> }
+                        <p class="task-date"><i class="fas fa-calendar"></i> سررسید: @item.DueDate.ToShortDateString() @if (isOverdue) { <strong> — سررسید گذشته</strong> }</p>
+                        <partial name="_TaskActions" model="item" view-data='new ViewDataDictionary(ViewData) { ["CurrentView"] = currentView }' />
+                    </article>
+                }
+                @if (!columnTasks.Any()) { <p class="board-empty">وظیفه‌ای در این بخش نیست.</p> }
+            </section>
+        }
+    </div>
+}
+else
+{
+    <div class="card"><div class="card-body p-0"><div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>عنوان</th><th>توضیحات</th><th>تاریخ سررسید</th><th>اولویت</th><th>وضعیت و عملیات</th></tr></thead>
+            <tbody>
+            @foreach (var item in tasks)
+            {
+                var isOverdue = !item.IsCompleted && item.DueDate.Date < DateTime.Today;
+                <tr class="@(isOverdue ? "overdue-row" : "")">
+                    <td>@if (item.IsCompleted) { <s>@item.Title</s> } else { @item.Title } @if (item.Priority == "High") { <span title="اولویت بالا" aria-label="اولویت بالا">🔥</span> }</td>
+                    <td>@(item.Description?.Length > 50 ? item.Description.Substring(0, 50) + "…" : item.Description)</td>
+                    <td>@item.DueDate.ToShortDateString() @if (isOverdue) { <strong class="d-block">سررسید گذشته</strong> }</td>
+                    <td>@(item.Priority == "High" ? "بالا" : item.Priority == "Medium" ? "متوسط" : "کم")</td>
+                    <td><partial name="_TaskActions" model="item" view-data='new ViewDataDictionary(ViewData) { ["CurrentView"] = currentView }' /></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div></div></div>
+}
+
+@if (!tasks.Any())
+{
+    <div class="alert alert-info text-center mt-4">هنوز هیچ وظیفه‌ای ثبت نشده است. <a asp-action="Create" class="alert-link">اولین وظیفه را اضافه کنید</a></div>
 }
